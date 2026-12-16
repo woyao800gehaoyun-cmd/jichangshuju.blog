@@ -1,0 +1,546 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import DataOverview from '@components/DataOverview/DataOverview.astro';
+import AirportDatabase from '@components/AirportDatabase/AirportDatabase.astro';
+import PackageTable from '@components/PackageTable/PackageTable.astro';
+import BrandComparison from '@components/Comparison/BrandComparison.astro';
+import RouteAtlas from '@components/RouteAtlas/RouteAtlas.astro';
+import ProtocolGuide from '@components/ProtocolGuide/ProtocolGuide.astro';
+import ClientCenter from '@components/ClientCenter/ClientCenter.astro';
+import { SITE_META } from '@data/navigation/siteNav';
+import { TOPIC_CLUSTERS } from '@data/categories/topics';
+import { getAllAirports } from '@utils/airports';
+import { getPackageStats } from '@data/packages/packages';
+import { buildFAQSchema, buildItemListSchema } from '@utils/seo';
+
+const brands = getAllAirports();
+const pkgStats = getPackageStats();
+const allArticles = await getCollection('articles');
+
+const pillarArticles = allArticles
+  .filter((a) => a.data.category === 'pillar')
+  .sort((a, b) => a.data.archiveCode.localeCompare(b.data.archiveCode));
+
+const latestArticles = [...allArticles]
+  .filter((a) => a.data.category !== 'pillar')
+  .sort((a, b) => a.data.archiveCode.localeCompare(b.data.archiveCode))
+  .slice(0, 12);
+
+const homeFaqs = [
+  {
+    question: '机场数据（jichangshuju.blog）的 2026–2027 品牌排序依据是什么？',
+    answer:
+      '本站首页及排行榜中的展示序号为「合作推广序列与公开资料完整度」的综合呈现，所有已核验的价格、流量额度、优惠码和未核验的底层线路属性均透明标注。本站不将推广位次包装为绝对网速或零波动承诺。',
+  },
+  {
+    question: '新手初次选购 2026–2027 年机场套餐，应该优先选年付还是月付？',
+    answer:
+      '如果您尚未确认目标服务商在本地宽带（电信/联通/移动）与常用客户端上的实际表现，建议优先选择 15–18 元的入门月付档小额验证；确认稳定适配后，再结合自身月均流量考虑百元内年付小包（如 89–96 元/年）或大流量月付档。',
+  },
+  {
+    question: '为什么部分品牌的线路类型、协议清单与 IP 类型标注为「待核验」？',
+    answer:
+      '机场数据坚持可核验资料原则：仅在公开资料库或官方套餐页明确记载的参数才会被标记为已核验。对于未在公开渠道披露或可能动态变更的底层入口、协议清单与出口 IP 属性，本站一律标注「待核验」，绝不臆测或编造。',
+  },
+  {
+    question: 'Windows、Mac、Android、iOS 和 Linux 分别适合用哪些代理客户端？',
+    answer:
+      'Windows 与 macOS 优先推荐开源的 Clash Verge Rev 或 V2RayN；Android 推荐使用 v2rayNG 或 Clash Meta for Android；iOS 需使用非国区 Apple ID 下载 Shadowrocket（小火箭）、Quantumult X 或 Stash；Linux 桌面与服务器推荐使用 sing-box。',
+  },
+];
+
+const schemas = [
+  buildItemListSchema(
+    '2026–2027年机场推荐品牌档案列表',
+    brands.map((b) => ({
+      name: b.name,
+      url: `/airports/${b.slug}/`,
+      description: b.tagline,
+    }))
+  ),
+  buildFAQSchema(homeFaqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title="2026–2027年机场推荐｜机场数据 jichangshuju.blog — 梯子推荐、套餐数据库与线路研究档案馆"
+  description="机场数据（jichangshuju.blog）是专注 2026–2027年机场推荐与梯子推荐的数据研究档案馆，提供动态机场品牌数据库、月付/年付/不限时套餐对比、中转与BGP线路图谱、代理协议百科及五端客户端完整教程。"
+  canonicalPath="/"
+  schemas={schemas}
+>
+  <!-- FULL-WIDTH CREAM ARCHIVAL EDITORIAL HERO (No left-title-right-image, no floating card, no carousel) -->
+  <section class="archive-hero" aria-labelledby="hero-main-title">
+    <div class="container">
+      <!-- Top-left brand publication metadata & top-right coordinate stamp -->
+      <div class="hero-top-meta">
+        <div class="hero-issue">
+          <span class="hero-issue__brand">{SITE_META.brandZh}</span>
+          <span class="mono-code hero-issue__vol">{SITE_META.issueCode}</span>
+        </div>
+        <div class="hero-coords mono-code">
+          <span>BRANDS: {brands.length}</span>
+          <span>/</span>
+          <span>PLANS: {pkgStats.total}</span>
+          <span>/</span>
+          <span>RESEARCH: {allArticles.length}</span>
+        </div>
+      </div>
+
+      <!-- Center Monumental Editorial Typography -->
+      <div class="hero-center">
+        <div class="hero-years num-serif reveal-title" aria-hidden="true">
+          <span class="hero-year-a">2026</span>
+          <span class="hero-year-dash">—</span>
+          <span class="hero-year-b">2027</span>
+        </div>
+
+        <h1 id="hero-main-title" class="hero-h1 reveal-title">
+          <span class="hero-h1__accent">2026–2027</span>年机场推荐
+        </h1>
+
+        <p class="hero-sub reveal-delay-1">
+          <strong>2026–2027年梯子推荐</strong> · 数据研究档案馆 · {SITE_META.slogan}
+        </p>
+
+        <p class="hero-lead reveal-delay-1">
+          以可核验的品牌套餐资料、透明计费矩阵、跨境线路图谱与五端客户端技术手册，帮助您理性识别不同机场服务的资费结构与适用边界——不虚构测速，不承诺绝对高速。
+        </p>
+
+        <div class="hero-actions reveal-delay-2">
+          <a href="/ranking/" class="btn btn--primary">查看 2027 机场排行榜</a>
+          <a href="/packages/" class="btn">横向筛选 {pkgStats.total} 档套餐</a>
+          <a href="/guides/2026-2027-tizi-recommendation-guide/" class="btn">2026–2027 梯子推荐指南</a>
+        </div>
+      </div>
+
+      <!-- Abstract Archival Data Graphic & Route Spectrum (Full-Width Editorial Visual Center) -->
+      <div class="hero-visual-strip reveal-delay-2" aria-hidden="true">
+        <svg viewBox="0 0 1200 130" width="1200" height="130" class="hero-spectrum-svg">
+          <defs>
+            <pattern id="hero-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(89,67,111,0.12)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="1200" height="130" fill="url(#hero-grid)" />
+          <!-- Baseline axis -->
+          <line x1="20" y1="96" x2="1180" y2="96" stroke="#59436F" stroke-width="1.5" />
+          <!-- Abstract arch route arcs -->
+          <path d="M 70 96 Q 280 12 490 96" fill="none" stroke="#8064A8" stroke-width="2" />
+          <path d="M 240 96 Q 530 -6 820 96" fill="none" stroke="#59436F" stroke-width="2.5" stroke-dasharray="6 4" />
+          <path d="M 520 96 Q 820 18 1130 96" fill="none" stroke="#8064A8" stroke-width="2" />
+          <!-- Nodes -->
+          <circle cx="70" cy="96" r="5" fill="#59436F" />
+          <circle cx="240" cy="96" r="5" fill="#8064A8" />
+          <circle cx="490" cy="96" r="6" fill="#59436F" />
+          <circle cx="820" cy="96" r="6" fill="#8064A8" />
+          <circle cx="1130" cy="96" r="5" fill="#59436F" />
+          <!-- Labels -->
+          <text x="70" y="118" font-family="monospace" font-size="11" fill="#59436F">IDX.01 BRANDS</text>
+          <text x="240" y="118" font-family="monospace" font-size="11" fill="#8064A8">IDX.02 PACKAGES</text>
+          <text x="490" y="118" font-family="monospace" font-size="11" fill="#59436F">IDX.03 ROUTES & IP</text>
+          <text x="820" y="118" font-family="monospace" font-size="11" fill="#8064A8">IDX.04 PROTOCOLS</text>
+          <text x="1030" y="118" font-family="monospace" font-size="11" fill="#59436F">IDX.05 CLIENTS</text>
+        </svg>
+      </div>
+
+      <!-- Direct Real Content Navigation Strip Below Hero -->
+      <nav class="hero-index-strip" aria-label="核心专题快速导航">
+        {TOPIC_CLUSTERS.slice(0, 6).map((cluster) => (
+          <a href={cluster.href} class="hero-index-item">
+            <span class="mono-code">{cluster.code}</span>
+            <strong>{cluster.name}</strong>
+            <span>{cluster.shortDesc}</span>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <!-- 01. Deep MuZi Purple Data Overview Band -->
+  <DataOverview />
+
+  <!-- 02. Dynamic Airport Brand Ledger -->
+  <AirportDatabase />
+
+  <!-- 03. Interactive Package Matrix + Live 2-Brand Comparator -->
+  <PackageTable />
+  <section class="section-band" style="padding-top: 0; border-bottom: 1px solid var(--rule);">
+    <div class="container">
+      <BrandComparison />
+    </div>
+  </section>
+
+  <!-- 04. Interactive Route Topology Atlas -->
+  <RouteAtlas />
+
+  <!-- 05. Interactive Protocol Encyclopedia -->
+  <ProtocolGuide />
+
+  <!-- 06. Interactive Five-OS Client Center -->
+  <ClientCenter />
+
+  <!-- 07. Editorial Research Publications (Asymmetric Pillar + Archive List) -->
+  <section class="section-band section-band--sand" aria-labelledby="research-library-heading">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-index">07</span>
+        <div>
+          <span class="section-kicker">EDITORIAL RESEARCH LIBRARY / {allArticles.length} PUBLICATIONS</span>
+          <h2 id="research-library-heading" class="section-title">核心支柱研究与专题文库</h2>
+          <p class="section-desc">
+            围绕 2026–2027 年机场推荐、梯子选购、线路架构、出口 IP 属性、代理协议与五端客户端排障持续更新的原创长篇档案。
+          </p>
+        </div>
+        <a href="/guides/" class="btn btn--sm">浏览全部 {allArticles.length} 篇研究 →</a>
+      </div>
+
+      <div class="editorial-split">
+        <!-- Left Column: Pillar Research Highlights -->
+        <div class="pillar-column">
+          <div class="column-kicker mono-code">CORE PILLAR MONOGRAPHS / 核心支柱长文</div>
+          {pillarArticles.map((art, i) => (
+            <a href={`/guides/${art.data.slug ?? art.id}/`} class="pillar-row">
+              <span class="num-serif pillar-row__num">0{i + 1}</span>
+              <div>
+                <span class="mono-code pillar-row__code">{art.data.archiveCode} · {art.data.primaryKeyword}</span>
+                <h3>{art.data.title}</h3>
+                <p>{art.data.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <!-- Right Column: Compact Archival Reading Ledger -->
+        <div class="archive-column">
+          <div class="column-kicker mono-code">SPECIALIZED DOSSIERS / 线路·协议·客户端专题精选</div>
+          <div class="compact-ledger">
+            {latestArticles.map((art) => (
+              <a href={`/guides/${art.data.slug ?? art.id}/`} class="compact-row">
+                <span class="mono-code compact-row__code">{art.data.archiveCode}</span>
+                <span class="tag">{art.data.categoryLabel}</span>
+                <strong class="compact-row__title">{art.data.title}</strong>
+              </a>
+            ))}
+          </div>
+          <div style="margin-top: 16px;">
+            <a href="/guides/" class="btn btn--primary btn--sm">打开完整文库索引（含分类筛选）→</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08. Homepage Collapsible FAQ -->
+  <section class="section-band" aria-labelledby="home-faq-heading">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-index">08</span>
+        <div>
+          <span class="section-kicker">VERIFICATION PRINCIPLES & FAQ</span>
+          <h2 id="home-faq-heading" class="section-title">常见问题与资料核验说明</h2>
+          <p class="section-desc">关于本站排序原则、套餐选择与未核验字段标注规范的直接说明。</p>
+        </div>
+        <a href="/faq/" class="btn btn--sm">全部 FAQ 档案 →</a>
+      </div>
+
+      <div class="home-faq-list">
+        {homeFaqs.map((faq, idx) => (
+          <details class="home-faq-item" open={idx === 0}>
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Full-Width Cream Archival Hero */
+  .archive-hero {
+    background-color: var(--cream);
+    border-bottom: 2px solid var(--muzi-deep);
+    padding-top: clamp(22px, 3.5vw, 38px);
+    padding-bottom: clamp(32px, 5vw, 52px);
+    position: relative;
+  }
+
+  .hero-top-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule-strong);
+    margin-bottom: clamp(24px, 4vw, 44px);
+  }
+
+  .hero-issue {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .hero-issue__brand {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--muzi-deep);
+    letter-spacing: 0.06em;
+  }
+
+  .hero-issue__vol {
+    color: var(--muzi);
+  }
+
+  .hero-coords {
+    display: flex;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .hero-center {
+    text-align: center;
+    max-width: 960px;
+    margin-inline: auto;
+    position: relative;
+  }
+
+  .hero-years {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: clamp(3.4rem, 9vw, 6.8rem);
+    font-weight: 700;
+    line-height: 0.88;
+    color: var(--muzi);
+    letter-spacing: -0.03em;
+    margin-bottom: 10px;
+    user-select: none;
+  }
+
+  .hero-year-b {
+    color: var(--muzi-deep);
+    transform: translateY(8px);
+    display: inline-block;
+  }
+
+  .hero-year-dash {
+    color: var(--muzi-light);
+    font-weight: 400;
+  }
+
+  .hero-h1 {
+    margin: 8px 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 5.2vw, 3.9rem);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .hero-h1__accent {
+    color: var(--muzi-deep);
+  }
+
+  .hero-sub {
+    margin: 0 0 14px;
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    color: var(--muzi-deep);
+  }
+
+  .hero-lead {
+    margin: 0 auto 26px;
+    max-width: 68ch;
+    font-size: 0.98rem;
+    color: var(--muted);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .hero-visual-strip {
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--cream-bright);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .hero-spectrum-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .hero-index-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--rule-strong);
+    background: var(--cream-bright);
+  }
+
+  .hero-index-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .hero-index-item:hover {
+    background: var(--muzi-tint);
+  }
+
+  .hero-index-item .mono-code {
+    color: var(--muzi);
+    font-size: 0.7rem;
+  }
+
+  .hero-index-item strong {
+    color: var(--muzi-deep);
+    font-size: 0.98rem;
+  }
+
+  .hero-index-item span:last-child {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Editorial Research Split */
+  .editorial-split {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .column-kicker {
+    color: var(--muzi-deep);
+    font-weight: 700;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--muzi);
+  }
+
+  .pillar-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--cream-bright);
+    color: var(--ink);
+  }
+
+  .pillar-row:hover {
+    background: var(--muzi-tint);
+  }
+
+  .pillar-row__num {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--muzi);
+    line-height: 1.1;
+  }
+
+  .pillar-row__code {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .pillar-row h3 {
+    margin: 4px 0 6px;
+    font-size: 1.05rem;
+    color: var(--muzi-deep);
+  }
+
+  .pillar-row p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .compact-ledger {
+    border-top: 1px solid var(--rule-strong);
+    background: var(--cream-bright);
+  }
+
+  .compact-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .compact-row:hover {
+    background: var(--muzi-tint);
+  }
+
+  .compact-row__code {
+    color: var(--muzi);
+    font-size: 0.72rem;
+  }
+
+  .compact-row__title {
+    font-size: 0.9rem;
+    color: var(--muzi-deep);
+  }
+
+  .home-faq-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .home-faq-item {
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--muzi);
+    background: var(--cream-bright);
+    padding: 16px 18px;
+  }
+
+  .home-faq-item summary {
+    font-weight: 700;
+    color: var(--muzi-deep);
+    cursor: pointer;
+  }
+
+  .home-faq-item p {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .hero-index-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .editorial-split {
+      grid-template-columns: 1fr;
+    }
+    .home-faq-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .hero-index-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

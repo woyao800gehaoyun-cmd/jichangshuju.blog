@@ -1,0 +1,161 @@
+---
+import { getAllAirports } from '@utils/airports';
+
+const brands = getAllAirports();
+const brandsJson = JSON.stringify(
+  brands.map((b) => ({
+    slug: b.slug,
+    name: b.name,
+    archive_code: b.archive_code,
+    pricing: b.pricing,
+    traffic: b.traffic,
+    traffic_period: b.traffic_period,
+    billing_type: b.billing_type,
+    promo_code: b.promo_code ?? '暂无',
+    verification_status: b.verification_status,
+    advantages: b.advantages,
+    limitations: b.limitations,
+    packages: b.packages.filter((p) => p.status === 'active').map((p) => `${p.name}：${p.price}（${p.traffic}）`),
+    register_url: b.register_url,
+  }))
+);
+---
+
+<div class="comparator-box" data-brands={brandsJson}>
+  <div class="comparator-head">
+    <div>
+      <span class="mono-code">INTERACTIVE SIDE-BY-SIDE COMPARATOR</span>
+      <h3>双品牌档案实时对比器</h3>
+    </div>
+    <div class="comparator-selects">
+      <label class="sr-only" for="compare-brand-a">选择对比品牌 A</label>
+      <select id="compare-brand-a">
+        {brands.map((b, idx) => (
+          <option value={b.slug} selected={idx === 0}>{b.archive_code} · {b.name}</option>
+        ))}
+      </select>
+      <span class="vs-badge num-serif">VS</span>
+      <label class="sr-only" for="compare-brand-b">选择对比品牌 B</label>
+      <select id="compare-brand-b">
+        {brands.map((b, idx) => (
+          <option value={b.slug} selected={idx === 1}>{b.archive_code} · {b.name}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="archive-table comparator-table">
+      <thead>
+        <tr>
+          <th style="width: 170px;">对比维度</th>
+          <th id="cmp-head-a">{brands[0]?.name}</th>
+          <th id="cmp-head-b">{brands[1]?.name}</th>
+        </tr>
+      </thead>
+      <tbody id="cmp-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .comparator-box {
+    background: var(--cream-bright);
+    border: 2px solid var(--muzi-deep);
+    padding: clamp(16px, 2.5vw, 24px);
+    margin-top: 28px;
+  }
+
+  .comparator-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .comparator-head .mono-code {
+    color: var(--muzi);
+    display: block;
+  }
+
+  .comparator-head h3 {
+    margin: 2px 0 0;
+    font-size: 1.18rem;
+    color: var(--muzi-deep);
+  }
+
+  .comparator-selects {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .comparator-selects select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--muzi);
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
+  .vs-badge {
+    font-weight: 700;
+    color: var(--muzi);
+    font-size: 1rem;
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.comparator-box');
+  const selA = document.getElementById('compare-brand-a') as HTMLSelectElement | null;
+  const selB = document.getElementById('compare-brand-b') as HTMLSelectElement | null;
+  const headA = document.getElementById('cmp-head-a');
+  const headB = document.getElementById('cmp-head-b');
+  const tbody = document.getElementById('cmp-tbody');
+
+  const data: any[] = box?.dataset.brands ? JSON.parse(box.dataset.brands) : [];
+
+  function renderCompare() {
+    if (!tbody || data.length === 0) return;
+    const a = data.find((x) => x.slug === selA?.value) ?? data[0];
+    const b = data.find((x) => x.slug === selB?.value) ?? data[1] ?? data[0];
+
+    if (headA) headA.textContent = `${a.archive_code} · ${a.name}`;
+    if (headB) headB.textContent = `${b.archive_code} · ${b.name}`;
+
+    const rows = [
+      ['核验资费范围', a.pricing, b.pricing],
+      ['计费形态', a.billing_type.join(' / '), b.billing_type.join(' / ')],
+      ['月度流量范围', `${a.traffic}（${a.traffic_period}）`, `${b.traffic}（${b.traffic_period}）`],
+      ['专属优惠码', a.promo_code, b.promo_code],
+      ['当前核验套餐清单', a.packages.join('<br/>'), b.packages.join('<br/>')],
+      ['核心资料优势', a.advantages.map((i: string) => `• ${i}`).join('<br/>'), b.advantages.map((i: string) => `• ${i}`).join('<br/>')],
+      ['局限与注意事项', a.limitations.map((i: string) => `• ${i}`).join('<br/>'), b.limitations.map((i: string) => `• ${i}`).join('<br/>')],
+      ['核验状态', a.verification_status, b.verification_status],
+      [
+        '档案详情',
+        `<a href="/airports/${a.slug}/" class="btn btn--sm">查看 ${a.name} 档案</a>`,
+        `<a href="/airports/${b.slug}/" class="btn btn--sm">查看 ${b.name} 档案</a>`,
+      ],
+    ];
+
+    tbody.innerHTML = rows
+      .map(
+        ([label, valA, valB]) => `
+        <tr>
+          <td><strong>${label}</strong></td>
+          <td>${valA}</td>
+          <td>${valB}</td>
+        </tr>`
+      )
+      .join('');
+  }
+
+  selA?.addEventListener('change', renderCompare);
+  selB?.addEventListener('change', renderCompare);
+  renderCompare();
+</script>

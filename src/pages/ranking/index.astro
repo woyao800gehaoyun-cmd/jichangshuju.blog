@@ -1,0 +1,209 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getAllAirports, getLowestMonthlyPrice, getMaxTrafficGB } from '@utils/airports';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@utils/seo';
+
+const brands = getAllAirports();
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '2027机场排行榜', url: '/ranking/' },
+  ]),
+  buildItemListSchema(
+    '2026–2027年机场排行榜（合作推广与资料覆盖综合序列）',
+    brands.map((b) => ({ name: b.name, url: `/airports/${b.slug}/`, description: b.tagline }))
+  ),
+];
+---
+
+<BaseLayout
+  title="2027机场排行榜与2026–2027年梯子排名｜机场数据"
+  description="透明区分合作推广序列与客观核验数据的 2026–2027 机场排行榜：横向核对光年梯、极连云、快狸、速界、边缘节点、可信云等品牌的资费门槛、流量上限与优惠码。"
+  canonicalPath="/ranking/"
+  schemas={schemas}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <span>2027 机场排行榜</span>
+      </nav>
+      <span class="mono-code">ANNUAL RANKING LEDGER / TRANSPARENT METHODOLOGY</span>
+      <h1>2026–2027 年机场排行榜</h1>
+      <p>
+        声明：本榜单按合作推广位次与公开资料完整度排序，明确展示每个品牌的核验起步价、最高月配额与待核验字段。请勿将任何商业排名等同于绝对速率或永久可用性承诺。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band">
+    <div class="container">
+      <div class="ranking-ledger">
+        {brands.map((brand) => {
+          const minM = getLowestMonthlyPrice(brand);
+          const maxG = getMaxTrafficGB(brand);
+          return (
+            <article class="rank-row">
+              <div class="rank-row__pos">
+                <span class="mono-code">RANK</span>
+                <strong class="num-serif">#{brand.display_order}</strong>
+                <span class="mono-code">{brand.archive_code}</span>
+              </div>
+              <div class="rank-row__body">
+                <div class="rank-row__head">
+                  <h2><a href={`/airports/${brand.slug}/`}>{brand.name}</a></h2>
+                  <span class="tag tag--solid">{brand.promotion_status}</span>
+                </div>
+                <p class="rank-row__tag">{brand.tagline}</p>
+                <p class="rank-row__desc">{brand.description}</p>
+                {brand.ranking_reason && (
+                  <p class="rank-row__reason"><strong>第 {brand.display_order} 名排位说明：</strong>{brand.ranking_reason}</p>
+                )}
+                <div class="rank-row__metrics">
+                  <span>折合月均起步：<strong>¥{minM ?? '待核验'}</strong></span>
+                  <span>最高单月配额：<strong>{maxG >= 1024 ? `${(maxG / 1024).toFixed(maxG % 1024 === 0 ? 0 : 1)}T` : `${maxG}G`}</strong></span>
+                  <span>计费形态：<strong>{brand.billing_type.join(' / ')}</strong></span>
+                  {brand.promo_code && <span>优惠码：<code>{brand.promo_code}</code></span>}
+                </div>
+              </div>
+              <div class="rank-row__cta">
+                <a href={`/airports/${brand.slug}/`} class="btn btn--primary btn--sm">品牌档案</a>
+                {brand.review_slug && (
+                  <a href={`/guides/${brand.review_slug}/`} class="btn btn--sm">深度评测</a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div style="margin-top: 28px; display:flex; flex-wrap:wrap; gap:12px;">
+        <a href="/guides/2027-airport-ranking-and-buying-guide/" class="btn btn--primary">阅读《2027机场排行榜与选购指南》万字长文 →</a>
+        <a href="/packages/" class="btn">进入全量套餐单价对比表 →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header-band {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-block: clamp(32px, 5vw, 56px);
+    border-bottom: 4px solid var(--muzi);
+  }
+  .page-header-band .breadcrumbs,
+  .page-header-band .breadcrumbs a,
+  .page-header-band .mono-code {
+    color: var(--muzi-light);
+  }
+  .page-header-band h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  .page-header-band p {
+    margin: 0;
+    color: var(--sand);
+    max-width: 74ch;
+  }
+
+  .ranking-ledger {
+    border-top: 2px solid var(--muzi-deep);
+  }
+
+  .rank-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 140px;
+    gap: 20px;
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--cream-bright);
+  }
+
+  .rank-row:nth-child(even) {
+    background: var(--cream);
+  }
+
+  .rank-row__pos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--muzi-tint);
+    border: 1px solid var(--muzi-light);
+    padding: 12px;
+  }
+
+  .rank-row__pos strong {
+    font-size: 2.1rem;
+    color: var(--muzi-deep);
+    line-height: 1.1;
+  }
+
+  .rank-row__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rank-row__head h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .rank-row__tag {
+    margin: 4px 0 8px;
+    font-weight: 700;
+    color: var(--muzi);
+  }
+
+  .rank-row__desc {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+  }
+
+  .rank-row__reason {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    background: var(--muzi-tint);
+    border-left: 3px solid var(--muzi);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .rank-row__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .rank-row__metrics strong {
+    color: var(--ink);
+  }
+
+  .rank-row__cta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  @media (max-width: 820px) {
+    .rank-row {
+      grid-template-columns: 1fr;
+    }
+    .rank-row__pos {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 14px;
+    }
+    .rank-row__cta {
+      flex-direction: row;
+    }
+  }
+</style>

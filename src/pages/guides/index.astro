@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@utils/seo';
+
+const allArticles = (await getCollection('articles')).sort((a, b) =>
+  a.data.archiveCode.localeCompare(b.data.archiveCode)
+);
+
+const categories = [
+  { id: 'all', label: '全部文章' },
+  { id: 'pillar', label: '核心支柱' },
+  { id: 'routes', label: '线路专题' },
+  { id: 'ip', label: 'IP 专题' },
+  { id: 'protocols', label: '协议百科' },
+  { id: 'windows', label: 'Windows' },
+  { id: 'mac', label: 'macOS' },
+  { id: 'android', label: 'Android' },
+  { id: 'ios', label: 'iOS' },
+  { id: 'linux', label: 'Linux' },
+  { id: 'guides', label: '使用与排障' },
+  { id: 'reviews', label: '品牌评测' },
+];
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '研究文库与使用指南', url: '/guides/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="机场使用指南、深度研究与排障文库｜机场数据 jichangshuju.blog"
+  description={`收录 ${allArticles.length} 篇原创机场推荐、梯子选购、线路架构、出口 IP、代理协议、五端客户端教程与故障排查长文。`}
+  canonicalPath="/guides/"
+  schemas={schemas}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <span>研究文库与使用指南</span>
+      </nav>
+      <span class="mono-code">EDITORIAL REPOSITORY / {allArticles.length} FULL ARTICLES</span>
+      <h1>研究文库、使用指南与故障排查</h1>
+      <p>
+        所有文章采用 Answer-First 结构撰写，涵盖核心选购指南、跨境线路原理、代理协议拆解、五端客户端配置、订阅导入排障及六大品牌深度评测。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band" id="troubleshooting">
+    <div class="container">
+      <div class="guide-filter-bar" role="group" aria-label="文章分类筛选">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['filter-chip', { 'is-active': idx === 0 }]}
+            data-guide-cat={cat.id}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="guide-count">
+        当前展示 <strong id="guide-visible-count">{allArticles.length}</strong> / {allArticles.length} 篇独立研究档案
+      </div>
+
+      <div class="guide-ledger" id="guide-ledger">
+        {allArticles.map((art) => (
+          <a
+            href={`/guides/${art.data.slug ?? art.id}/`}
+            class="guide-row"
+            data-article-cat={art.data.category}
+          >
+            <span class="mono-code guide-row__code">{art.data.archiveCode}</span>
+            <span class="tag">{art.data.categoryLabel}</span>
+            <div class="guide-row__content">
+              <h2>{art.data.title}</h2>
+              <p>{art.data.description}</p>
+            </div>
+            <span class="guide-row__date mono-code">{art.data.updatedAt}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header-band {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-block: clamp(32px, 5vw, 56px);
+    border-bottom: 4px solid var(--muzi);
+  }
+  .page-header-band .breadcrumbs,
+  .page-header-band .breadcrumbs a,
+  .page-header-band .mono-code {
+    color: var(--muzi-light);
+  }
+  .page-header-band h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  .page-header-band p {
+    margin: 0;
+    color: var(--sand);
+    max-width: 72ch;
+  }
+
+  .guide-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px;
+    background: var(--sand);
+    border: 1px solid var(--rule-strong);
+    margin-bottom: 14px;
+  }
+
+  .filter-chip {
+    padding: 6px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    background: var(--cream);
+    color: var(--muzi-deep);
+    border: 1px solid var(--rule-strong);
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+
+  .filter-chip.is-active,
+  .filter-chip:hover {
+    background: var(--muzi-deep);
+    color: var(--cream);
+  }
+
+  .guide-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .guide-ledger {
+    border-top: 2px solid var(--muzi-deep);
+  }
+
+  .guide-row {
+    display: grid;
+    grid-template-columns: 88px 110px 1fr 104px;
+    align-items: start;
+    gap: 12px 16px;
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--cream-bright);
+    color: var(--ink);
+  }
+
+  .guide-row:nth-child(even) {
+    background: var(--cream);
+  }
+
+  .guide-row:hover {
+    background: var(--muzi-tint);
+  }
+
+  .guide-row__code {
+    color: var(--muzi);
+    padding-top: 3px;
+  }
+
+  .guide-row__content h2 {
+    margin: 0 0 4px;
+    font-size: 1.06rem;
+    color: var(--muzi-deep);
+  }
+
+  .guide-row__content p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .guide-row__date {
+    color: var(--muted-light);
+    text-align: right;
+    padding-top: 3px;
+  }
+
+  @media (max-width: 860px) {
+    .guide-row {
+      grid-template-columns: auto 1fr;
+    }
+    .guide-row__content {
+      grid-column: 1 / -1;
+    }
+    .guide-row__date {
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-guide-cat]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-article-cat]');
+  const countEl = document.getElementById('guide-visible-count');
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.guideCat ?? 'all';
+      btns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      let vis = 0;
+      rows.forEach((r) => {
+        const show = cat === 'all' || r.dataset.articleCat === cat;
+        r.style.display = show ? '' : 'none';
+        if (show) vis++;
+      });
+      if (countEl) countEl.textContent = String(vis);
+    });
+  });
+</script>

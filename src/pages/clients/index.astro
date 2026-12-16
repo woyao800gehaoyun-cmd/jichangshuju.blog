@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ClientCenter from '@components/ClientCenter/ClientCenter.astro';
+import { buildBreadcrumbSchema } from '@utils/seo';
+
+const allArticles = await getCollection('articles');
+const clientCats = ['windows', 'mac', 'android', 'ios', 'linux'];
+const clientArticles = allArticles
+  .filter((a) => clientCats.includes(a.data.category))
+  .sort((a, b) => a.data.archiveCode.localeCompare(b.data.archiveCode));
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '五端客户端中心', url: '/clients/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="全平台机场客户端教程中心（Windows/Mac/Android/iOS/Linux）｜机场数据"
+  description="覆盖 Clash Verge、Clash Meta、V2RayN、v2rayNG、Shadowrocket 小火箭、Quantumult X、Stash 与 sing-box 的五端安装、订阅导入与分流教程。"
+  canonicalPath="/clients/"
+  schemas={schemas}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <span>客户端中心</span>
+      </nav>
+      <span class="mono-code">CLIENT DOCUMENTATION / {clientArticles.length} TUTORIALS</span>
+      <h1>五端机场代理客户端中心</h1>
+      <p>
+        按操作系统快速匹配稳定维护的现代客户端，获取完整的安装步骤、订阅导入与内核配置指南。
+      </p>
+    </div>
+  </section>
+
+  <ClientCenter showHeading={false} />
+
+  <section class="section-band section-band--sand">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-index">C1</span>
+        <div>
+          <span class="section-kicker">ALL OS TUTORIALS</span>
+          <h2 class="section-title">全部客户端教程目录</h2>
+        </div>
+      </div>
+
+      <div class="client-art-grid">
+        {clientArticles.map((art) => (
+          <a href={`/guides/${art.data.slug ?? art.id}/`} class="client-art-item">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+              <span class="mono-code">{art.data.archiveCode}</span>
+              <span class="tag">{art.data.categoryLabel}</span>
+            </div>
+            <h3>{art.data.title}</h3>
+            <p>{art.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header-band {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-block: clamp(32px, 5vw, 56px);
+    border-bottom: 4px solid var(--muzi);
+  }
+  .page-header-band .breadcrumbs,
+  .page-header-band .breadcrumbs a,
+  .page-header-band .mono-code {
+    color: var(--muzi-light);
+  }
+  .page-header-band h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  .page-header-band p {
+    margin: 0;
+    color: var(--sand);
+    max-width: 72ch;
+  }
+  .client-art-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .client-art-item {
+    display: block;
+    padding: 18px 20px;
+    background: var(--cream-bright);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--muzi);
+  }
+  .client-art-item:hover {
+    background: var(--muzi-tint);
+  }
+  .client-art-item .mono-code {
+    color: var(--muzi);
+    font-size: 0.72rem;
+  }
+  .client-art-item h3 {
+    margin: 4px 0 6px;
+    font-size: 1.08rem;
+    color: var(--muzi-deep);
+  }
+  .client-art-item p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  @media (max-width: 760px) {
+    .client-art-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

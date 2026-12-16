@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PackageTable from '@components/PackageTable/PackageTable.astro';
+import BrandComparison from '@components/Comparison/BrandComparison.astro';
+import { getPackageStats } from '@data/packages/packages';
+import { buildBreadcrumbSchema } from '@utils/seo';
+
+const stats = getPackageStats();
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '机场套餐数据库', url: '/packages/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="机场套餐价格与流量对比数据库（月付/年付/不限时）｜机场数据"
+  description={`实时汇总 ${stats.total} 档当前有效核验机场套餐，支持月付（${stats.monthlyCount}档）、年付（${stats.annualCount}档）与一次性不限时包（${stats.onetimeCount}档）筛选、按每GB单价排序及双品牌对比。`}
+  canonicalPath="/packages/"
+  schemas={schemas}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <span>套餐比较</span>
+      </nav>
+      <span class="mono-code">PACKAGE LEDGER / {stats.total} ACTIVE VERIFIED PLANS</span>
+      <h1>机场套餐价格与流量数据库</h1>
+      <p>
+        支持按月付、年付、一次性不限时流量包筛选，并可按折前价格、月流量配额及折前每 GB 单价动态排序。请结合《<a href="/guides/airport-package-pricing-and-billing-guide/" style="color:#fff;text-decoration:underline;">机场套餐价格与流量计费指南</a>》理性评估。
+      </p>
+    </div>
+  </section>
+
+  <PackageTable showHeading={false} />
+
+  <section class="section-band">
+    <div class="container">
+      <BrandComparison />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header-band {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-block: clamp(32px, 5vw, 56px);
+    border-bottom: 4px solid var(--muzi);
+  }
+  .page-header-band .breadcrumbs,
+  .page-header-band .breadcrumbs a,
+  .page-header-band .mono-code {
+    color: var(--muzi-light);
+  }
+  .page-header-band h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  .page-header-band p {
+    margin: 0;
+    color: var(--sand);
+    max-width: 72ch;
+  }
+</style>

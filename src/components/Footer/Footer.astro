@@ -1,0 +1,157 @@
+---
+import { FOOTER_COLUMNS, SITE_META } from '@data/navigation/siteNav';
+import { getAllAirports } from '@utils/airports';
+
+const brandCount = getAllAirports().length;
+---
+
+<footer class="archive-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-brand__eyebrow mono-code">{SITE_META.issueCode}</div>
+        <h2 class="footer-brand__title">{SITE_META.brandZh} · {SITE_META.host}</h2>
+        <p class="footer-brand__slogan">{SITE_META.slogan}</p>
+        <p class="footer-brand__notice">
+          数据核验声明：本站仅整理公开可核验的品牌套餐资料、技术协议文档与多端客户端配置指南。本站展示的推广合作序列与客观网络性能无直接等价关系；不承诺任何服务商始终高速、零波动或永久可用，未核验项均明确标注为「待核验」。当前动态档案库已收录 {brandCount} 家品牌。
+        </p>
+      </div>
+
+      <div class="footer-cols">
+        {FOOTER_COLUMNS.map((col) => (
+          <div class="footer-col">
+            <h3 class="footer-col__title">{col.title}</h3>
+            <ul class="footer-col__list">
+              {col.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">
+        © 2026–2027 {SITE_META.brandZh} ({SITE_META.domain}). 数据研究档案馆 · 静态优先构建。
+      </p>
+      <p class="footer-tech mono-code">
+        ASTRO + TYPESCRIPT + PAGEFIND / BING & GOOGLE SEO READY
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .archive-footer {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-top: clamp(44px, 6vw, 72px);
+    padding-bottom: 28px;
+    border-top: 4px solid var(--muzi);
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.25fr) 2fr;
+    gap: 36px 48px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid rgba(245, 240, 230, 0.2);
+  }
+
+  .footer-brand__eyebrow {
+    color: var(--muzi-light);
+    margin-bottom: 8px;
+  }
+
+  .footer-brand__title {
+    margin: 0 0 8px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--cream);
+  }
+
+  .footer-brand__slogan {
+    margin: 0 0 14px;
+    font-size: 1rem;
+    color: var(--sand);
+    font-weight: 600;
+  }
+
+  .footer-brand__notice {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.7;
+    color: rgba(245, 240, 230, 0.78);
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 24px;
+  }
+
+  .footer-col__title {
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muzi-light);
+    letter-spacing: 0.06em;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(185, 166, 204, 0.3);
+  }
+
+  .footer-col__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer-col__list a {
+    color: var(--cream);
+    font-size: 0.88rem;
+    opacity: 0.9;
+  }
+
+  .footer-col__list a:hover {
+    color: var(--muzi-light);
+    opacity: 1;
+    text-decoration: underline;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 20px;
+    font-size: 0.82rem;
+    color: var(--muzi-light);
+  }
+
+  .footer-copy,
+  .footer-tech {
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .footer-top {
+      grid-template-columns: 1fr;
+    }
+    .footer-cols {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .footer-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

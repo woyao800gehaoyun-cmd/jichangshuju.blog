@@ -1,0 +1,10 @@
+# jichangshuju.blog — 机场数据 Robots Exclusion Protocol
+# 遵循 Bing Webmaster Guidelines 与 Google Search Central 规范
+
+User-agent: *
+Allow: /
+Disallow: /404/
+Disallow: /404.html
+
+# Sitemap
+Sitemap: https://jichangshuju.blog/sitemap.xml

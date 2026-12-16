@@ -1,0 +1,511 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getAllAirports, type AirportBrand } from '@utils/airports';
+import { buildBreadcrumbSchema, buildFAQSchema } from '@utils/seo';
+
+export function getStaticPaths() {
+  const airports = getAllAirports();
+  return airports.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const allBrands = getAllAirports();
+const otherBrands = allBrands.filter((b) => b.slug !== brand.slug);
+const allArticles = await getCollection('articles');
+const reviewArticle = brand.review_slug
+  ? allArticles.find((a) => (a.data.slug ?? a.id) === brand.review_slug)
+  : undefined;
+
+const canonicalPath = `/airports/${brand.slug}/`;
+const brandFaqs = [
+  {
+    question: `${brand.name}目前的核验起步价格与计费方式是什么？`,
+    answer: `根据机场数据 ${brand.last_verified} 核验记录，${brand.name}公开起步资费为：${brand.pricing}，支持计费形态包括 ${brand.billing_type.join('、')}。${brand.promo_code ? `结算时可使用优惠码 ${brand.promo_code}。` : ''}`,
+  },
+  {
+    question: `${brand.name}的底层线路类型、支持协议和 IP 属性是否已全部核验？`,
+    answer: `${brand.verification_status}。对于公开渠道未明确标注的底层线路、协议清单与出口 IP 属性，本站统一标记为「待核验」，建议先通过小额月付在本地宽带实测确认。`,
+  },
+  {
+    question: `${brand.name}适合哪类用户优先考虑？`,
+    answer: brand.target_audience.join('；') + '。',
+  },
+];
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '品牌数据库', url: '/brands/' },
+    { name: `${brand.name} 档案`, url: canonicalPath },
+  ]),
+  buildFAQSchema(brandFaqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title={`${brand.name}机场档案与套餐核验（2026–2027）｜机场数据`}
+  description={`${brand.name}（${brand.archive_code}）公开资费与核验档案：${brand.pricing}。查阅完整套餐表、优缺点分析、适用人群、优惠码与核验状态。`}
+  canonicalPath={canonicalPath}
+  updatedAt={brand.updated_at}
+  schemas={schemas}
+>
+  <section class="brand-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <a href="/brands/">品牌数据库</a>
+        <span class="sep">/</span>
+        <span>{brand.name}</span>
+      </nav>
+
+      <div class="brand-hero__grid">
+        <div class="brand-hero__main">
+          <div class="brand-hero__badges">
+            <span class="mono-code">{brand.archive_code}</span>
+            <span class="tag tag--solid">{brand.promotion_status}</span>
+            {brand.billing_type.map((bt) => (
+              <span class="tag">{bt}</span>
+            ))}
+          </div>
+
+          <h1 class="brand-hero__title">{brand.name} · 品牌核验档案</h1>
+          <p class="brand-hero__tagline">{brand.tagline}</p>
+          <p class="brand-hero__desc">{brand.description}</p>
+          {brand.ranking_reason && (
+            <p class="brand-hero__reason"><strong>为什么排在第 {brand.display_order} 位：</strong>{brand.ranking_reason}</p>
+          )}
+          <p class="brand-hero__disclaimer">{brand.promotion_note}</p>
+        </div>
+
+        <aside class="brand-hero__box">
+          <div class="brand-hero__id">
+            <img src={brand.logo} alt={`${brand.name} 品牌档案图标`} width="68" height="68" />
+            <div>
+              <span class="mono-code">VERIFIED: {brand.last_verified}</span>
+              <strong>{brand.pricing}</strong>
+            </div>
+          </div>
+
+          {brand.promo_code && (
+            <div class="brand-promo-row">
+              <span>结算优惠码：</span>
+              <code class="brand-promo-code">{brand.promo_code}</code>
+            </div>
+          )}
+
+          <div class="brand-hero__cta">
+            {brand.cta_enabled && (
+              <a
+                href={brand.register_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                class="btn btn--primary"
+                style="width:100%;"
+              >
+                前往 {brand.name} 官网注册核验 ↗
+              </a>
+            )}
+            {reviewArticle && (
+              <a href={`/guides/${reviewArticle.data.slug ?? reviewArticle.id}/`} class="btn" style="width:100%;">
+                阅读《{brand.name}深度评测》
+              </a>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand Structured Dossier Metadata -->
+  <section class="section-band">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-index">01</span>
+        <div>
+          <span class="section-kicker">VERIFIED SPECIFICATION LEDGER</span>
+          <h2 class="section-title">{brand.name} 档案核心字段</h2>
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <span class="mono-code">TRAFFIC QUOTA</span>
+          <strong>{brand.traffic}</strong>
+          <small>重置周期：{brand.traffic_period}</small>
+        </div>
+        <div class="spec-card">
+          <span class="mono-code">ROUTE ARCHITECTURE</span>
+          <strong>{brand.route_type.join(' / ')}</strong>
+          <small>未在公开页披露时保持待核验</small>
+        </div>
+        <div class="spec-card">
+          <span class="mono-code">PROTOCOLS & IP</span>
+          <strong>协议：{brand.protocols.join(' / ')} ｜ IP：{brand.ip_type.join(' / ')}</strong>
+          <small>以实际订阅下发为准</small>
+        </div>
+        <div class="spec-card">
+          <span class="mono-code">VERIFICATION STATUS</span>
+          <strong>{brand.verification_status}</strong>
+          <small>来源：{brand.source}</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Packages Table -->
+  <section class="section-band section-band--sand">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-index">02</span>
+        <div>
+          <span class="section-kicker">ACTIVE PACKAGES / {brand.packages.length} TIERS</span>
+          <h2 class="section-title">{brand.name} 核验套餐清单</h2>
+          <p class="section-desc">以下均为折前公开标价，请结合优惠码与官网实时结算页确认最终金额。</p>
+        </div>
+        <a href="/packages/" class="btn btn--sm">跨品牌套餐对比 →</a>
+      </div>
+
+      <div class="table-scroll">
+        <table class="archive-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>计费方式</th>
+              <th>折前价格</th>
+              <th>流量额度</th>
+              <th>流量周期</th>
+              <th>设备限制 / 线路资料</th>
+              <th>说明与核验日期</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.packages.map((pkg) => (
+              <tr>
+                <td>
+                  <strong>{pkg.name}</strong>
+                  {pkg.recommended && <span class="tag tag--solid" style="margin-left:6px;">主推</span>}
+                </td>
+                <td><span class="tag">{pkg.billing_type}</span></td>
+                <td class="num-serif"><strong>{pkg.price}</strong></td>
+                <td class="num-serif">{pkg.traffic}</td>
+                <td>{pkg.traffic_period}</td>
+                <td>{pkg.device_limit}<br /><small>{pkg.route_info}</small></td>
+                <td>{pkg.notes}<br /><small>核验：{pkg.last_verified}</small></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pros, Limitations & Audience -->
+  <section class="section-band">
+    <div class="container">
+      <div class="dossier-tri">
+        <div class="dossier-col">
+          <h3>已核验资料亮点</h3>
+          <ul>
+            {brand.advantages.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="dossier-col">
+          <h3>局限与待核验提醒</h3>
+          <ul>
+            {brand.limitations.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="dossier-col">
+          <h3>建议关注人群</h3>
+          <ul>
+            {brand.target_audience.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="brand-clients-strip">
+        <strong>参考兼容客户端：</strong>
+        <span>{brand.clients.join(' · ')}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand FAQ & Other Brands -->
+  <section class="section-band section-band--sand">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom: 18px;">{brand.name} 常见问题</h2>
+      <div class="brand-faq-list">
+        {brandFaqs.map((faq, idx) => (
+          <details class="brand-faq-item" open={idx === 0}>
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+
+      <h2 class="section-title" style="margin: 36px 0 16px;">横向查阅其他已建档品牌</h2>
+      <div class="other-brands-row">
+        {otherBrands.map((b) => (
+          <a href={`/airports/${b.slug}/`} class="other-brand-link">
+            <span class="mono-code">{b.archive_code}</span>
+            <strong>{b.name}</strong>
+            <span>{b.pricing}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-hero {
+    background: var(--sand);
+    border-bottom: 2px solid var(--muzi-deep);
+    padding-block: clamp(28px, 4vw, 48px);
+  }
+
+  .brand-hero__grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 28px 36px;
+    align-items: start;
+  }
+
+  .brand-hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .brand-hero__title {
+    margin: 0 0 8px;
+    font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+    color: var(--muzi-deep);
+  }
+
+  .brand-hero__tagline {
+    margin: 0 0 12px;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--muzi);
+  }
+
+  .brand-hero__desc {
+    margin: 0 0 12px;
+    font-size: 0.96rem;
+  }
+
+  .brand-hero__reason {
+    margin: 0 0 12px;
+    padding: 12px 16px;
+    background: var(--cream-bright);
+    border: 1px solid var(--muzi-light);
+    border-left: 4px solid var(--muzi);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .brand-hero__disclaimer {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    border-left: 3px solid var(--muzi);
+    padding-left: 10px;
+  }
+
+  .brand-hero__box {
+    background: var(--cream-bright);
+    border: 2px solid var(--muzi-deep);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .brand-hero__id {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-hero__id .mono-code {
+    display: block;
+    color: var(--muzi);
+    font-size: 0.72rem;
+  }
+
+  .brand-hero__id strong {
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  .brand-promo-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--sand);
+    border: 1px dashed var(--muzi);
+    font-size: 0.88rem;
+  }
+
+  .brand-promo-code {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--muzi-deep);
+  }
+
+  .brand-hero__cta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .spec-card {
+    padding: 18px 20px;
+    background: var(--cream-bright);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--muzi);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .spec-card .mono-code {
+    color: var(--muzi);
+    font-size: 0.72rem;
+  }
+
+  .spec-card small {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .dossier-tri {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .dossier-col {
+    padding: 20px;
+    background: var(--cream-bright);
+    border: 1px solid var(--rule-strong);
+  }
+
+  .dossier-col h3 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    color: var(--muzi-deep);
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--muzi-light);
+  }
+
+  .dossier-col ul {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: 0.9rem;
+  }
+
+  .dossier-col li {
+    margin-bottom: 8px;
+  }
+
+  .brand-clients-strip {
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: var(--muzi-tint);
+    border: 1px solid var(--muzi-light);
+    font-size: 0.9rem;
+  }
+
+  .brand-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .brand-faq-item {
+    background: var(--cream-bright);
+    border: 1px solid var(--rule-strong);
+    padding: 14px 18px;
+  }
+
+  .brand-faq-item summary {
+    font-weight: 700;
+    color: var(--muzi-deep);
+    cursor: pointer;
+  }
+
+  .brand-faq-item p {
+    margin: 8px 0 0;
+    font-size: 0.92rem;
+  }
+
+  .other-brands-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .other-brand-link {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px;
+    background: var(--cream-bright);
+    border: 1px solid var(--rule-strong);
+    border-left: 3px solid var(--muzi);
+  }
+
+  .other-brand-link:hover {
+    background: var(--muzi-tint);
+  }
+
+  .other-brand-link .mono-code {
+    color: var(--muzi);
+    font-size: 0.7rem;
+  }
+
+  .other-brand-link strong {
+    color: var(--muzi-deep);
+  }
+
+  .other-brand-link span:last-child {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .brand-hero__grid,
+    .spec-grid,
+    .dossier-tri {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import RouteAtlas from '@components/RouteAtlas/RouteAtlas.astro';
+import { buildBreadcrumbSchema } from '@utils/seo';
+
+const allArticles = await getCollection('articles');
+const routeArticles = allArticles
+  .filter((a) => a.data.category === 'routes')
+  .sort((a, b) => a.data.archiveCode.localeCompare(b.data.archiveCode));
+const ipArticles = allArticles
+  .filter((a) => a.data.category === 'ip')
+  .sort((a, b) => a.data.archiveCode.localeCompare(b.data.archiveCode));
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '线路图谱与IP研究', url: '/routes/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="机场线路图谱与原生IP/家宽IP研究（中转/BGP/直连/IPLC/IEPL）｜机场数据"
+  description="系统解析中转机场、BGP多线、直连线路与IPLC/IEPL专线架构差异，并提供原生IP、家宽IP、住宅IP与数据中心机房IP专题档案。"
+  canonicalPath="/routes/"
+  schemas={schemas}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <span>线路图谱与 IP 研究</span>
+      </nav>
+      <span class="mono-code">ROUTE ARCHITECTURE & EXIT IP ARCHIVE</span>
+      <h1>机场线路图谱与出口 IP 研究</h1>
+      <p>
+        跨境传输路径决定链路形态，出口 IP 属性决定访问目标服务的风控与地域识别。以下汇总机场数据全部线路架构与 IP 专题研究。
+      </p>
+    </div>
+  </section>
+
+  <RouteAtlas showHeading={false} />
+
+  <section class="section-band section-band--sand">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-index">R1</span>
+        <div>
+          <span class="section-kicker">ROUTE RESEARCH SERIES / {routeArticles.length} DOSSIERS</span>
+          <h2 class="section-title">跨境线路架构专题</h2>
+        </div>
+      </div>
+      <div class="dossier-grid">
+        {routeArticles.map((art) => (
+          <a href={`/guides/${art.data.slug ?? art.id}/`} class="dossier-item">
+            <span class="mono-code">{art.data.archiveCode} · {art.data.primaryKeyword}</span>
+            <h3>{art.data.title}</h3>
+            <p>{art.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band" id="ip-research">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-index">R2</span>
+        <div>
+          <span class="section-kicker">EXIT IP CLASSIFICATION / {ipArticles.length} DOSSIERS</span>
+          <h2 class="section-title">原生 IP、家宽 IP 与机房 IP 专题</h2>
+        </div>
+      </div>
+      <div class="dossier-grid">
+        {ipArticles.map((art) => (
+          <a href={`/guides/${art.data.slug ?? art.id}/`} class="dossier-item">
+            <span class="mono-code">{art.data.archiveCode} · {art.data.primaryKeyword}</span>
+            <h3>{art.data.title}</h3>
+            <p>{art.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header-band {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-block: clamp(32px, 5vw, 56px);
+    border-bottom: 4px solid var(--muzi);
+  }
+  .page-header-band .breadcrumbs,
+  .page-header-band .breadcrumbs a,
+  .page-header-band .mono-code {
+    color: var(--muzi-light);
+  }
+  .page-header-band h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  .page-header-band p {
+    margin: 0;
+    color: var(--sand);
+    max-width: 72ch;
+  }
+  .dossier-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .dossier-item {
+    display: block;
+    padding: 20px;
+    background: var(--cream-bright);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--muzi);
+  }
+  .dossier-item:hover {
+    background: var(--muzi-tint);
+  }
+  .dossier-item .mono-code {
+    color: var(--muzi);
+    font-size: 0.72rem;
+  }
+  .dossier-item h3 {
+    margin: 6px 0;
+    font-size: 1.12rem;
+    color: var(--muzi-deep);
+  }
+  .dossier-item p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media (max-width: 760px) {
+    .dossier-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

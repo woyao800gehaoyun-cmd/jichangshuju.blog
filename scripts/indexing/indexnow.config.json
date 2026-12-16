@@ -1,0 +1,11 @@
+{
+  "host": "jichangshuju.blog",
+  "siteUrl": "https://jichangshuju.blog",
+  "key": "8f3c9a2e7b414d60a5e1f2c8d9b04763",
+  "keyLocation": "https://jichangshuju.blog/8f3c9a2e7b414d60a5e1f2c8d9b04763.txt",
+  "endpoints": [
+    "https://api.indexnow.org/indexnow",
+    "https://www.bing.com/indexnow"
+  ],
+  "note": "仅用于服务端/CI脚本调用，严禁导入至前端或客户端代码中。"
+}

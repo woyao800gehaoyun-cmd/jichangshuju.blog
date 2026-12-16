@@ -1,0 +1,28 @@
+{
+  "name": "jichangshuju-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "机场数据 (jichangshuju.blog) — 2026–2027年机场推荐与梯子数据研究档案馆",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro build && npx pagefind --site dist --force-language zh",
+    "build:astro": "astro build",
+    "preview": "astro preview",
+    "audit:seo": "node scripts/audit/seo-audit.mjs",
+    "audit:content": "node scripts/audit/content-audit.mjs",
+    "indexnow:submit": "node scripts/indexing/indexnow-submit.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,274 @@
+---
+interface Props {
+  showHeading?: boolean;
+}
+
+const { showHeading = true } = Astro.props;
+
+const platforms = [
+  {
+    id: 'windows',
+    label: 'Windows',
+    code: 'OS-01',
+    overview: 'Windows 平台推荐使用 Clash Verge Rev（基于 Mihomo 内核）或 V2RayN，兼顾现代协议兼容性与分流规则管理。',
+    hubHref: '/guides/windows-airport-clients-guide/',
+    items: [
+      { name: 'Clash Verge 完整教程', desc: 'Mihomo 内核主力桌面端，支持 VLESS/Hysteria2/TUN 模式', href: '/guides/clash-verge-complete-tutorial/' },
+      { name: 'Clash Meta 使用教程', desc: 'Meta / Mihomo 规则语法、覆写脚本与订阅适配', href: '/guides/clash-meta-tutorial/' },
+      { name: 'V2RayN 机场使用教程', desc: '轻量级多内核管理端，适合 Xray / sing-box 订阅', href: '/guides/v2rayn-airport-tutorial/' },
+      { name: 'Clash for Windows 兼容指南', desc: '历史版本停更说明与安全迁移到 Clash Verge 方案', href: '/guides/clash-for-windows-compatibility-guide/' },
+    ],
+  },
+  {
+    id: 'mac',
+    label: 'macOS',
+    code: 'OS-02',
+    overview: 'Apple Silicon (M1–M4) 与 Intel Mac 均建议优先采用开源的 Clash Verge Rev 或面向进阶分流的专业客户端。',
+    hubHref: '/guides/mac-airport-clients-guide/',
+    items: [
+      { name: 'Mac 机场客户端指南', desc: 'macOS 系统代理与增强模式配置、权限授权步骤', href: '/guides/mac-airport-clients-guide/' },
+      { name: 'macOS 代理客户端选择指南', desc: '免费开源方案与付费规则引擎的定位差异对比', href: '/guides/macos-proxy-client-selection-guide/' },
+      { name: 'Clash 订阅导入教程', desc: '通用 YAML 订阅链接导入与定时更新策略', href: '/guides/clash-subscription-import-tutorial/' },
+    ],
+  },
+  {
+    id: 'android',
+    label: 'Android',
+    code: 'OS-03',
+    overview: '安卓端可直接使用 v2rayNG（兼容 Xray/VLESS/SS/Trojan）或 Clash Meta for Android，支持二维码与剪贴板一键导入。',
+    hubHref: '/guides/android-airport-clients-guide/',
+    items: [
+      { name: 'Android 机场客户端指南', desc: '安卓分应用代理、省电白名单与后台保活设置', href: '/guides/android-airport-clients-guide/' },
+      { name: 'v2rayNG 使用教程', desc: '从安装、订阅分组更新到路由规则与真连接测试', href: '/guides/v2rayng-tutorial/' },
+      { name: '机场订阅导入通用教程', desc: '手机端链接识别、订阅转换与常见问题排查', href: '/guides/airport-subscription-import-tutorial/' },
+    ],
+  },
+  {
+    id: 'ios',
+    label: 'iOS / iPhone',
+    code: 'OS-04',
+    overview: 'iOS 端需通过非国区 Apple ID 在 App Store 获取正版客户端，主流方案包括 Shadowrocket（小火箭）、Quantumult X 与 Stash。',
+    hubHref: '/guides/ios-airport-clients-guide/',
+    items: [
+      { name: 'Shadowrocket 小火箭完整教程', desc: 'iOS 普及度最高的轻量客户端，覆盖订阅与分流', href: '/guides/shadowrocket-complete-tutorial/' },
+      { name: 'Quantumult X 使用教程', desc: '面向规则重写、脚本分流与策略组管理的进阶工具', href: '/guides/quantumult-x-tutorial/' },
+      { name: 'Stash 使用教程', desc: '兼容 Clash 配置文件生态的现代 iOS/macOS 客户端', href: '/guides/stash-tutorial/' },
+      { name: 'Shadowrocket 订阅导入教程', desc: '一键导入、定时更新与节点延迟测速实操', href: '/guides/shadowrocket-subscription-import-tutorial/' },
+    ],
+  },
+  {
+    id: 'linux',
+    label: 'Linux',
+    code: 'OS-05',
+    overview: 'Linux 桌面端与无头服务器推荐使用 sing-box CLI / systemd 服务化部署，或桌面环境运行 Clash Verge AppImage/deb。',
+    hubHref: '/guides/linux-airport-clients-guide/',
+    items: [
+      { name: 'Linux 机场客户端指南', desc: 'Ubuntu / Debian / Arch 环境变量代理与 TUN 路由', href: '/guides/linux-airport-clients-guide/' },
+      { name: 'sing-box 客户端教程', desc: 'JSON 配置结构、出站入站与 systemd 守护进程配置', href: '/guides/sing-box-client-tutorial/' },
+      { name: 'sing-box 完整技术指南', desc: '多协议统一调度架构与现代规则集格式说明', href: '/guides/sing-box-complete-guide/' },
+    ],
+  },
+];
+---
+
+<section class="section-band client-center" aria-labelledby="client-center-heading">
+  <div class="container">
+    {showHeading && (
+      <div class="section-head">
+        <span class="section-index">06</span>
+        <div>
+          <span class="section-kicker">MULTI-PLATFORM CLIENT MATRIX / FIVE OPERATING SYSTEMS</span>
+          <h2 id="client-center-heading" class="section-title">五端代理客户端知识中心</h2>
+          <p class="section-desc">
+            按操作系统切换查看主流代理客户端选型建议、订阅导入方法与配置教程，覆盖 Windows、macOS、Android、iOS 与 Linux。
+          </p>
+        </div>
+        <a href="/clients/" class="btn btn--sm">进入客户端中心 →</a>
+      </div>
+    )}
+
+    <div class="client-tabs" role="tablist" aria-label="操作系统客户端切换">
+      {platforms.map((os, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class:list={['client-tab', { 'is-active': idx === 0 }]}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-os-tab={os.id}
+        >
+          <span class="mono-code">{os.code}</span>
+          <strong>{os.label}</strong>
+        </button>
+      ))}
+    </div>
+
+    <div class="client-panels">
+      {platforms.map((os, idx) => (
+        <div class="client-panel" role="tabpanel" data-os-panel={os.id} hidden={idx !== 0}>
+          <div class="client-panel__intro">
+            <p>{os.overview}</p>
+            <a href={os.hubHref} class="btn btn--primary btn--sm">查看 {os.label} 总指南 →</a>
+          </div>
+          <div class="client-panel__list">
+            {os.items.map((item, i) => (
+              <a href={item.href} class="client-row">
+                <span class="num-serif client-row__idx">0{i + 1}</span>
+                <div>
+                  <strong>{item.name}</strong>
+                  <p>{item.desc}</p>
+                </div>
+                <span class="client-row__arrow" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .client-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 2px solid var(--muzi-deep);
+    border-bottom: none;
+  }
+
+  .client-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 14px 16px;
+    background: var(--sand);
+    border: none;
+    border-right: 1px solid var(--rule-strong);
+    cursor: pointer;
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  .client-tab:last-child {
+    border-right: none;
+  }
+
+  .client-tab .mono-code {
+    color: var(--muzi);
+    font-size: 0.7rem;
+  }
+
+  .client-tab.is-active {
+    background: var(--muzi-deep);
+    color: var(--cream);
+  }
+
+  .client-tab.is-active .mono-code {
+    color: var(--muzi-light);
+  }
+
+  .client-panels {
+    border: 2px solid var(--muzi-deep);
+    background: var(--cream-bright);
+  }
+
+  .client-panel__intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 22px;
+    background: var(--muzi-tint);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .client-panel__intro p {
+    margin: 0;
+    font-size: 0.94rem;
+    max-width: 72ch;
+  }
+
+  .client-panel__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .client-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 20px;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .client-row:hover {
+    background: var(--sand);
+  }
+
+  .client-row__idx {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--muzi);
+  }
+
+  .client-row strong {
+    display: block;
+    color: var(--muzi-deep);
+    font-size: 0.98rem;
+  }
+
+  .client-row p {
+    margin: 3px 0 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .client-row__arrow {
+    color: var(--muzi);
+    font-weight: 700;
+  }
+
+  @media (max-width: 860px) {
+    .client-tabs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .client-tab {
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .client-panel__list {
+      grid-template-columns: 1fr;
+    }
+    .client-row {
+      border-right: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .client-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const osTabs = document.querySelectorAll<HTMLButtonElement>('[data-os-tab]');
+  const osPanels = document.querySelectorAll<HTMLElement>('[data-os-panel]');
+
+  osTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.osTab;
+      osTabs.forEach((t) => {
+        const active = t.dataset.osTab === target;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      osPanels.forEach((p) => {
+        p.hidden = p.dataset.osPanel !== target;
+      });
+    });
+  });
+</script>

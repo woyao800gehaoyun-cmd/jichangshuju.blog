@@ -1,0 +1,308 @@
+---
+interface Props {
+  showHeading?: boolean;
+}
+
+const { showHeading = true } = Astro.props;
+
+const routeTypes = [
+  {
+    id: 'direct',
+    code: 'RT-01',
+    name: '直连线路（Direct）',
+    pathDesc: '本地宽带 → 运营商公网国际出口 → 境外落地机房',
+    costTier: '成本较低',
+    stabilityNote: '受晚高峰国际出口拥塞与跨境路由抖动影响最显著；适合轻度测试或非高峰期使用。',
+    link: '/guides/direct-airport-complete-guide/',
+    hops: ['本地终端', '国内公网出口', '跨境公网段', '海外落地节点'],
+  },
+  {
+    id: 'transit',
+    code: 'RT-02',
+    name: '普通中转线路（Transit）',
+    pathDesc: '本地宽带 → 国内中转入口服务器 → 加密隧道跨境 → 境外落地机房',
+    costTier: '成本中等',
+    stabilityNote: '利用国内机房优化的国际带宽或特定方向路由减少跨网绕路，常见于主流性价比方案。',
+    link: '/guides/transit-airport-complete-guide/',
+    hops: ['本地终端', '国内中转入口', '优化跨境通道', '海外落地节点'],
+  },
+  {
+    id: 'bgp',
+    code: 'RT-03',
+    name: 'BGP 多线中转（BGP Transit）',
+    pathDesc: '本地宽带 → 国内多线 BGP 入口（电信/联通/移动三网接入） → 跨境转发 → 境外落地',
+    costTier: '成本中高',
+    stabilityNote: '通过 BGP 边界网关协议动态选择电信、联通、移动最优接入路径，降低跨运营商丢包与高延迟。',
+    link: '/guides/bgp-airport-complete-guide/',
+    hops: ['三网本地终端', '国内 BGP 多线机房', '动态优选链路', '海外落地节点'],
+  },
+  {
+    id: 'iplc',
+    code: 'RT-04',
+    name: 'IPLC / IEPL 专线',
+    pathDesc: '本地宽带 → 国内专线入口 → 内网点对点跨海专线（不经公网拥塞出口） → 境外落地',
+    costTier: '成本最高',
+    stabilityNote: '采用企业级国际私有电路或以太网专线直通境外节点，通常在晚高峰抗拥塞与路径确定性上具备架构优势，但单价与运维成本显著更高。',
+    link: '/guides/iplc-vs-iepl-route-difference/',
+    hops: ['本地终端', '国内专线入口', '点对点跨境内网', '海外落地节点'],
+  },
+];
+---
+
+<section class="section-band route-atlas" aria-labelledby="route-atlas-heading">
+  <div class="container">
+    {showHeading && (
+      <div class="section-head">
+        <span class="section-index">04</span>
+        <div>
+          <span class="section-kicker">NETWORK TOPOLOGY ATLAS / CONCEPTUAL ARCHITECTURE</span>
+          <h2 id="route-atlas-heading" class="section-title">机场线路传输图谱与架构解析</h2>
+          <p class="section-desc">
+            点击切换四种典型跨境传输架构，直观查看数据包从本地终端到海外落地节点的逻辑跳数差异。本图谱用于解释网络工程原理，不代表任何品牌的实测延迟数值。
+          </p>
+        </div>
+        <a href="/routes/" class="btn btn--sm">进入线路与 IP 专题 →</a>
+      </div>
+    )}
+
+    <div class="atlas-shell">
+      <div class="atlas-tabs" role="tablist" aria-label="线路类型切换">
+        {routeTypes.map((rt, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['atlas-tab', { 'is-active': idx === 0 }]}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-route-tab={rt.id}
+          >
+            <span class="mono-code">{rt.code}</span>
+            <strong>{rt.name}</strong>
+          </button>
+        ))}
+      </div>
+
+      <!-- Animated SVG Route Topology Diagram -->
+      <div class="atlas-canvas">
+        <svg
+          class="atlas-svg"
+          viewBox="0 0 920 210"
+          width="920"
+          height="210"
+          role="img"
+          aria-label="跨境代理线路拓扑示意图"
+        >
+          <defs>
+            <pattern id="archive-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(128,100,168,0.14)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="920" height="210" fill="url(#archive-grid)" />
+
+          <!-- Connecting Paths -->
+          <line x1="110" y1="105" x2="345" y2="105" stroke="#8064A8" stroke-width="2.5" stroke-dasharray="6 4" class="route-line" />
+          <line x1="345" y1="105" x2="585" y2="105" stroke="#59436F" stroke-width="3.5" class="route-line route-line--core" />
+          <line x1="585" y1="105" x2="810" y2="105" stroke="#8064A8" stroke-width="2.5" stroke-dasharray="6 4" class="route-line" />
+
+          <!-- Moving Data Packet Pulse -->
+          <circle r="6" fill="#8064A8" class="packet-pulse">
+            <animateMotion dur="3.6s" repeatCount="indefinite" path="M 110 105 L 810 105" />
+          </circle>
+          <circle r="4" fill="#59436F" class="packet-pulse">
+            <animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M 110 105 L 810 105" />
+          </circle>
+
+          <!-- 4 Architecture Nodes -->
+          <g class="atlas-node" transform="translate(110,105)">
+            <rect x="-78" y="-34" width="156" height="68" fill="#F5F0E6" stroke="#59436F" stroke-width="2" />
+            <text x="0" y="-8" text-anchor="middle" font-family="monospace" font-size="10" fill="#8064A8">HOP 01</text>
+            <text id="hop-label-0" x="0" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#39343D">本地终端</text>
+          </g>
+
+          <g class="atlas-node" transform="translate(345,105)">
+            <rect x="-86" y="-34" width="172" height="68" fill="#E9DFD0" stroke="#8064A8" stroke-width="2" />
+            <text x="0" y="-8" text-anchor="middle" font-family="monospace" font-size="10" fill="#59436F">HOP 02</text>
+            <text id="hop-label-1" x="0" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#39343D">国内公网出口</text>
+          </g>
+
+          <g class="atlas-node" transform="translate(585,105)">
+            <rect x="-86" y="-34" width="172" height="68" fill="#59436F" stroke="#59436F" stroke-width="2" />
+            <text x="0" y="-8" text-anchor="middle" font-family="monospace" font-size="10" fill="#B9A6CC">HOP 03 / TRANSIT</text>
+            <text id="hop-label-2" x="0" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F0E6">跨境公网段</text>
+          </g>
+
+          <g class="atlas-node" transform="translate(810,105)">
+            <rect x="-78" y="-34" width="156" height="68" fill="#F5F0E6" stroke="#59436F" stroke-width="2" />
+            <text x="0" y="-8" text-anchor="middle" font-family="monospace" font-size="10" fill="#8064A8">HOP 04</text>
+            <text id="hop-label-3" x="0" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#39343D">海外落地节点</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Detail Panels -->
+      <div class="atlas-panels">
+        {routeTypes.map((rt, idx) => (
+          <div
+            class="atlas-panel"
+            role="tabpanel"
+            data-route-panel={rt.id}
+            data-hops={JSON.stringify(rt.hops)}
+            hidden={idx !== 0}
+          >
+            <div class="atlas-panel__grid">
+              <div>
+                <span class="tag tag--solid">{rt.costTier}</span>
+                <h3 class="atlas-panel__title">{rt.name}</h3>
+                <p class="atlas-panel__path"><strong>逻辑路径：</strong>{rt.pathDesc}</p>
+                <p class="atlas-panel__note">{rt.stabilityNote}</p>
+              </div>
+              <div class="atlas-panel__cta">
+                <a href={rt.link} class="btn btn--primary btn--sm">阅读《{rt.name.split('（')[0]}》完整研究 →</a>
+                <a href="/guides/transit-vs-direct-airport/" class="btn btn--sm">中转与直连对比分析</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .atlas-shell {
+    border: 2px solid var(--muzi-deep);
+    background: var(--cream-bright);
+  }
+
+  .atlas-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 2px solid var(--muzi-deep);
+  }
+
+  .atlas-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    background: var(--sand);
+    border: none;
+    border-right: 1px solid var(--rule-strong);
+    cursor: pointer;
+    text-align: left;
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  .atlas-tab:last-child {
+    border-right: none;
+  }
+
+  .atlas-tab .mono-code {
+    color: var(--muzi);
+    font-size: 0.7rem;
+  }
+
+  .atlas-tab strong {
+    font-size: 0.94rem;
+  }
+
+  .atlas-tab.is-active {
+    background: var(--muzi-deep);
+    color: var(--cream);
+  }
+
+  .atlas-tab.is-active .mono-code {
+    color: var(--muzi-light);
+  }
+
+  .atlas-canvas {
+    padding: 16px;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--cream);
+    overflow-x: auto;
+  }
+
+  .atlas-svg {
+    min-width: 640px;
+    width: 100%;
+    height: auto;
+  }
+
+  .atlas-panel {
+    padding: 20px 24px;
+  }
+
+  .atlas-panel__grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+  }
+
+  .atlas-panel__title {
+    margin: 8px 0 6px;
+    font-size: 1.2rem;
+    color: var(--muzi-deep);
+  }
+
+  .atlas-panel__path,
+  .atlas-panel__note {
+    margin: 4px 0;
+    font-size: 0.92rem;
+    max-width: 68ch;
+  }
+
+  .atlas-panel__note {
+    color: var(--muted);
+  }
+
+  .atlas-panel__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 780px) {
+    .atlas-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .atlas-tab {
+      border-bottom: 1px solid var(--rule-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .packet-pulse {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-route-tab]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-route-panel]');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.routeTab;
+      tabs.forEach((t) => {
+        const active = t.dataset.routeTab === target;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panels.forEach((p) => {
+        const show = p.dataset.routePanel === target;
+        p.hidden = !show;
+        if (show && p.dataset.hops) {
+          const hops: string[] = JSON.parse(p.dataset.hops);
+          hops.forEach((label, i) => {
+            const el = document.getElementById(`hop-label-${i}`);
+            if (el) el.textContent = label;
+          });
+        }
+      });
+    });
+  });
+</script>

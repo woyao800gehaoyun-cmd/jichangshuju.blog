@@ -1,0 +1,215 @@
+---
+import { getAllActivePackages } from '@data/packages/packages';
+import { getAllAirports } from '@utils/airports';
+
+interface Props {
+  showHeading?: boolean;
+  limit?: number;
+}
+
+const { showHeading = true, limit } = Astro.props;
+const allPackages = getAllActivePackages();
+const packages = limit ? allPackages.slice(0, limit) : allPackages;
+const brands = getAllAirports();
+---
+
+<section class="section-band section-band--sand" aria-labelledby="pkg-table-heading">
+  <div class="container">
+    {showHeading && (
+      <div class="section-head">
+        <span class="section-index">03</span>
+        <div>
+          <span class="section-kicker">STRUCTURED PACKAGE MATRIX / INTERACTIVE SORT</span>
+          <h2 id="pkg-table-heading" class="section-title">机场套餐与流量单价数据库</h2>
+          <p class="section-desc">
+            汇总各品牌当前有效核验套餐，支持按月付、年付、一次性套餐筛选，并可点击列头按价格、流量额度或折前每 GB 单价实时排序。套餐价格高低不直接等同于实际网络性能。
+          </p>
+        </div>
+        <a href="/packages/" class="btn btn--sm">全屏套餐对比表 →</a>
+      </div>
+    )}
+
+    <div class="pkg-toolbar">
+      <div class="pkg-toolbar__tabs" role="group" aria-label="套餐计费筛选">
+        <button type="button" class="filter-chip is-active" data-pkg-billing="all">全部套餐 ({packages.length})</button>
+        <button type="button" class="filter-chip" data-pkg-billing="月付">月付套餐</button>
+        <button type="button" class="filter-chip" data-pkg-billing="年付">年付套餐</button>
+        <button type="button" class="filter-chip" data-pkg-billing="一次性套餐">一次性不限时</button>
+      </div>
+
+      <div class="pkg-toolbar__selects">
+        <label for="pkg-brand-filter" class="sr-only">按品牌筛选</label>
+        <select id="pkg-brand-filter">
+          <option value="all">全部品牌</option>
+          {brands.map((b) => (
+            <option value={b.slug}>{b.name} ({b.archive_code})</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="archive-table" id="package-matrix-table">
+        <thead>
+          <tr>
+            <th>所属品牌</th>
+            <th>套餐名称</th>
+            <th>计费方式</th>
+            <th>
+              <button type="button" class="sort-btn" data-sort-key="price">
+                折前价格 <span aria-hidden="true">↕</span>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" data-sort-key="traffic">
+                流量额度 <span aria-hidden="true">↕</span>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" data-sort-key="unit">
+                折前单价 (元/GB) <span aria-hidden="true">↕</span>
+              </button>
+            </th>
+            <th>流量周期 / 核验日期</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="package-matrix-tbody">
+          {packages.map((pkg) => (
+            <tr
+              data-pkg-row
+              data-billing={pkg.billing_type}
+              data-brand={pkg.brand_slug}
+              data-price={pkg.price_numeric}
+              data-traffic={pkg.traffic_gb ?? -1}
+              data-unit={pkg.unit_price_per_gb ?? 999}
+            >
+              <td>
+                <a href={`/airports/${pkg.brand_slug}/`} class="pkg-brand-link">
+                  <strong>{pkg.brand_name}</strong>
+                  <span class="mono-code">{pkg.brand_archive_code}</span>
+                </a>
+              </td>
+              <td>
+                <strong>{pkg.name}</strong>
+                {pkg.recommended && <span class="tag tag--solid" style="margin-left:6px;">主推</span>}
+              </td>
+              <td><span class="tag">{pkg.billing_type}</span></td>
+              <td class="num-serif"><strong>{pkg.price}</strong></td>
+              <td class="num-serif">{pkg.traffic}</td>
+              <td class="num-serif">
+                {pkg.unit_price_per_gb !== null ? `¥${pkg.unit_price_per_gb.toFixed(3)}/GB` : '待核验'}
+              </td>
+              <td class="pkg-meta-cell">
+                <div>{pkg.traffic_period}</div>
+                <small>核验：{pkg.last_verified}</small>
+              </td>
+              <td>
+                <a href={`/airports/${pkg.brand_slug}/`} class="btn btn--sm">详情</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pkg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .pkg-toolbar__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pkg-toolbar__selects select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--muzi-deep);
+    background: var(--cream-bright);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+  }
+
+  .pkg-brand-link {
+    display: flex;
+    flex-direction: column;
+    color: var(--muzi-deep);
+  }
+
+  .pkg-brand-link .mono-code {
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .pkg-meta-cell {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .pkg-meta-cell small {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted-light);
+  }
+</style>
+
+<script>
+  const pkgBtns = document.querySelectorAll<HTMLButtonElement>('[data-pkg-billing]');
+  const brandSelect = document.getElementById('pkg-brand-filter') as HTMLSelectElement | null;
+  const tbody = document.getElementById('package-matrix-tbody');
+  const sortBtns = document.querySelectorAll<HTMLButtonElement>('[data-sort-key]');
+
+  let currentBilling = 'all';
+  let sortState: { key: string; asc: boolean } = { key: '', asc: true };
+
+  function filterPackages() {
+    if (!tbody) return;
+    const brandVal = brandSelect?.value ?? 'all';
+    const trs = tbody.querySelectorAll<HTMLTableRowElement>('[data-pkg-row]');
+    trs.forEach((tr) => {
+      const matchB = currentBilling === 'all' || tr.dataset.billing === currentBilling;
+      const matchBrand = brandVal === 'all' || tr.dataset.brand === brandVal;
+      tr.style.display = matchB && matchBrand ? '' : 'none';
+    });
+  }
+
+  pkgBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pkgBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      currentBilling = btn.dataset.pkgBilling ?? 'all';
+      filterPackages();
+    });
+  });
+
+  brandSelect?.addEventListener('change', filterPackages);
+
+  sortBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!tbody) return;
+      const key = btn.dataset.sortKey ?? 'price';
+      if (sortState.key === key) {
+        sortState.asc = !sortState.asc;
+      } else {
+        sortState = { key, asc: true };
+      }
+      const rowsArr = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('[data-pkg-row]'));
+      rowsArr.sort((a, b) => {
+        const av = Number(a.dataset[key] ?? 0);
+        const bv = Number(b.dataset[key] ?? 0);
+        return sortState.asc ? av - bv : bv - av;
+      });
+      rowsArr.forEach((r) => tbody.appendChild(r));
+    });
+  });
+</script>

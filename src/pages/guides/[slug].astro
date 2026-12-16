@@ -1,0 +1,42 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ArticleLayout from '@components/Article/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.data.slug ?? entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const allArticles = await getCollection('articles');
+const currentSlug = entry.data.slug ?? entry.id;
+
+let relatedArticles: CollectionEntry<'articles'>[] = [];
+if (entry.data.relatedSlugs && entry.data.relatedSlugs.length > 0) {
+  relatedArticles = allArticles.filter((a) =>
+    entry.data.relatedSlugs.includes(a.data.slug ?? a.id)
+  );
+}
+if (relatedArticles.length < 4) {
+  const extras = allArticles.filter(
+    (a) =>
+      (a.data.slug ?? a.id) !== currentSlug &&
+      !relatedArticles.some((r) => (r.data.slug ?? r.id) === (a.data.slug ?? a.id)) &&
+      (a.data.category === entry.data.category || a.data.category === 'pillar')
+  );
+  relatedArticles = [...relatedArticles, ...extras].slice(0, 4);
+}
+---
+
+<ArticleLayout entry={entry} headings={headings} relatedArticles={relatedArticles}>
+  <Content />
+</ArticleLayout>

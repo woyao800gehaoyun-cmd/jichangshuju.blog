@@ -1,0 +1,319 @@
+---
+// Pagefind-powered Ctrl+K Search Modal with graceful static fallback
+import { getAllAirports } from '@utils/airports';
+
+const brands = getAllAirports().map((b) => ({
+  name: b.name,
+  slug: b.slug,
+  pricing: b.pricing,
+  tagline: b.tagline,
+}));
+---
+
+<div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-title" hidden>
+  <div class="search-modal__backdrop" data-close-search></div>
+  <div class="search-modal__panel">
+    <div class="search-modal__head">
+      <div>
+        <span class="mono-code search-modal__kicker">ARCHIVE FULL-TEXT INDEX / PAGEFIND</span>
+        <h2 id="search-modal-title" class="search-modal__title">全站档案检索</h2>
+      </div>
+      <button type="button" class="search-modal__close" data-close-search aria-label="关闭搜索">
+        ESC ✕
+      </button>
+    </div>
+
+    <div class="search-modal__input-wrap">
+      <input
+        id="archive-search-input"
+        type="search"
+        placeholder="输入关键词：如 光年梯、BGP线路、Shadowrocket、Clash Verge、15元月付..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div id="search-results" class="search-results">
+      <div class="search-quick">
+        <p class="search-quick__label">热门档案直达</p>
+        <div class="search-quick__links">
+          <a href="/guides/2026-2027-airport-recommendation-guide/">2026–2027年机场推荐</a>
+          <a href="/guides/2026-2027-tizi-recommendation-guide/">2026–2027年梯子推荐</a>
+          <a href="/packages/">套餐价格对比</a>
+          <a href="/routes/">线路图谱</a>
+          <a href="/protocols/">协议百科</a>
+          <a href="/clients/">客户端中心</a>
+        </div>
+        <p class="search-quick__label" style="margin-top: 16px;">已建档品牌快速入口</p>
+        <div class="search-quick__brands">
+          {brands.map((b) => (
+            <a href={`/airports/${b.slug}/`} class="search-brand-chip">
+              <strong>{b.name}</strong>
+              <span>{b.pricing}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(16px, 6vh, 72px) 16px;
+  }
+
+  .search-modal[hidden] {
+    display: none;
+  }
+
+  .search-modal__backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(57, 52, 61, 0.7);
+    backdrop-filter: blur(2px);
+  }
+
+  .search-modal__panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    background: var(--cream);
+    border: 2px solid var(--muzi-deep);
+    box-shadow: 0 24px 64px rgba(57, 52, 61, 0.35);
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .search-modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--muzi-deep);
+    color: var(--cream);
+  }
+
+  .search-modal__kicker {
+    display: block;
+    color: var(--muzi-light);
+    font-size: 0.7rem;
+  }
+
+  .search-modal__title {
+    margin: 2px 0 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .search-modal__close {
+    background: transparent;
+    border: 1px solid var(--muzi-light);
+    color: var(--cream);
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    cursor: pointer;
+  }
+
+  .search-modal__input-wrap {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--sand);
+  }
+
+  .search-modal__input-wrap input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: var(--font-sans);
+    background: var(--cream-bright);
+    border: 1.5px solid var(--muzi);
+    color: var(--ink);
+  }
+
+  .search-results {
+    padding: 18px 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .search-quick__label {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muzi-deep);
+    letter-spacing: 0.06em;
+  }
+
+  .search-quick__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .search-quick__links a {
+    padding: 5px 10px;
+    background: var(--sand);
+    border: 1px solid var(--rule-strong);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--muzi-deep);
+  }
+
+  .search-quick__links a:hover {
+    background: var(--muzi);
+    color: var(--cream);
+  }
+
+  .search-quick__brands {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  .search-brand-chip {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px;
+    background: var(--cream-bright);
+    border: 1px solid var(--rule);
+  }
+
+  .search-brand-chip strong {
+    color: var(--muzi-deep);
+    font-size: 0.9rem;
+  }
+
+  .search-brand-chip span {
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  :global(.pf-hit) {
+    display: block;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--cream-bright);
+    margin-bottom: 8px;
+    border-left: 3px solid var(--muzi);
+  }
+
+  :global(.pf-hit:hover) {
+    background: var(--muzi-tint);
+  }
+
+  :global(.pf-hit__title) {
+    font-weight: 700;
+    color: var(--muzi-deep);
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+
+  :global(.pf-hit__excerpt) {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  :global(.pf-hit__excerpt mark) {
+    background: var(--muzi-light);
+    color: var(--ink);
+    padding: 0 2px;
+  }
+</style>
+
+<script>
+  const modal = document.getElementById('search-modal');
+  const input = document.getElementById('archive-search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('search-results');
+  const initialHTML = resultsEl?.innerHTML ?? '';
+
+  let pagefindInstance: any = null;
+  let pagefindTried = false;
+
+  async function loadPagefind() {
+    if (pagefindTried) return pagefindInstance;
+    pagefindTried = true;
+    try {
+      const pfPath = '/pagefind/pagefind.js';
+      pagefindInstance = await import(/* @vite-ignore */ pfPath);
+      await pagefindInstance.init();
+    } catch {
+      pagefindInstance = null;
+    }
+    return pagefindInstance;
+  }
+
+  function openModal() {
+    if (!modal) return;
+    modal.removeAttribute('hidden');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => input?.focus(), 40);
+    loadPagefind();
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.setAttribute('hidden', '');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('open-search-btn')?.addEventListener('click', openModal);
+  document.getElementById('open-search-btn-mobile')?.addEventListener('click', openModal);
+  document.querySelectorAll('[data-close-search]').forEach((el) => el.addEventListener('click', closeModal));
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal?.hasAttribute('hidden')) openModal();
+      else closeModal();
+    } else if (e.key === 'Escape' && modal && !modal.hasAttribute('hidden')) {
+      closeModal();
+    }
+  });
+
+  if (window.location.hash === '#search-trigger') {
+    openModal();
+  }
+
+  let debounceTimer: number | undefined;
+  input?.addEventListener('input', () => {
+    window.clearTimeout(debounceTimer);
+    const q = input.value.trim();
+    if (!q) {
+      if (resultsEl) resultsEl.innerHTML = initialHTML;
+      return;
+    }
+    debounceTimer = window.setTimeout(async () => {
+      if (!resultsEl) return;
+      const pf = await loadPagefind();
+      if (!pf) {
+        resultsEl.innerHTML = `<p style="color:var(--muted);font-size:0.9rem;">本地开发预览模式下 Pagefind 索引尚未加载；执行 <code>npm run build</code> 后即可启用全文检索。您可通过上方导航直接浏览品牌与专题。</p>`;
+        return;
+      }
+      const search = await pf.search(q);
+      if (!search.results || search.results.length === 0) {
+        resultsEl.innerHTML = `<p style="color:var(--muted);font-size:0.9rem;">未检索到与「${q.replace(/</g, '&lt;')}」匹配的档案记录。</p>`;
+        return;
+      }
+      const top = await Promise.all(search.results.slice(0, 12).map((r: any) => r.data()));
+      resultsEl.innerHTML = top
+        .map(
+          (item: any) => `
+          <a href="${item.url}" class="pf-hit">
+            <div class="pf-hit__title">${item.meta?.title || item.url}</div>
+            <div class="pf-hit__excerpt">${item.excerpt || ''}</div>
+          </a>`
+        )
+        .join('');
+    }, 140);
+  });
+</script>

@@ -1,0 +1,171 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema, buildFAQSchema } from '@utils/seo';
+
+const faqGroups = [
+  {
+    group: '一、数据核验与榜单原则',
+    items: [
+      {
+        question: '机场数据（jichangshuju.blog）的排名和推广合作是什么关系？',
+        answer:
+          '本站明确区分「合作推广展示序列」与「客观网络性能」。排行榜与首页品牌台账的默认展示序号体现合作推广与公开资料覆盖完整度，不构成对任何品牌绝对网速、零丢包或永久可用的保证。',
+      },
+      {
+        question: '为什么某些品牌的底层线路、协议列表与 IP 类型显示「待核验」？',
+        answer:
+          '因为本站严格遵循可核验资料原则。只有官方公开页面或授权资料库中明确记载的套餐价格、流量额度、计费周期与优惠码才标注已核验；对于未在公开渠道披露或可能动态调整的底层线路与 IP 属性，一律标记为「待核验」，绝不编造。',
+      },
+      {
+        question: '新增机场品牌时，站点数据会如何更新？',
+        answer:
+          '本站采用动态文件驱动架构（src/data/airports/*.json），新增任何品牌档案文件后，首页总览、品牌目录、套餐矩阵、对比器、独立详情页（/airports/[slug]/）与 XML Sitemap 均会自动扩展，无需修改模板代码。',
+      },
+    ],
+  },
+  {
+    group: '二、套餐选购与计费常识',
+    items: [
+      {
+        question: '月付、年付小包和一次性不限时流量包各适合什么场景？',
+        answer:
+          '月付（如 15–35 元/月）适合首次测试本地宽带适配度或希望按月灵活调整档位的用户；百元内年付小包（如 89–96 元/年、每月 50G–60G 重置）适合轻度查资料与长期备用；一次性不限时包（如 399 元/600G）适合极低频使用、不希望月底流量清零的备用场景。',
+      },
+      {
+        question: '折前每 GB 单价越低的套餐，速度就越快吗？',
+        answer:
+          '不是。每 GB 单价仅反映资费与配额的数学比例，不能据此推断带宽、晚高峰稳定性或线路成本。不同服务商在入口带宽、倍率规则和高峰调度上的差异，必须通过本地宽带小额实测来判断。',
+      },
+      {
+        question: '结算时优惠码如何使用？',
+        answer:
+          '在品牌档案页或台账中复制对应优惠码（如 GNT80、JLY888、kl888、sujie888、xk808、kxy80），在官网套餐结算页的优惠券输入框粘贴并验证，实付金额以官网结算页实时显示为准。',
+      },
+    ],
+  },
+  {
+    group: '三、客户端与订阅排障',
+    items: [
+      {
+        question: '导入订阅后所有节点都超时或无法连接，先排查哪三项？',
+        answer:
+          '第一步检查系统本地时间是否准确（误差超过 90 秒会导致 VMess 等协议鉴权失败）；第二步确认客户端已开启系统代理或 TUN 模式，且未与其他代理软件、VPN 或浏览器代理插件冲突；第三步检查套餐流量是否耗尽或订阅链接是否需要重新更新。',
+      },
+      {
+        question: '旧版 Clash for Windows 还能继续使用吗？',
+        answer:
+          'Clash for Windows 原项目已停止维护，无法兼容较新的 VLESS Reality、Hysteria2 等协议且缺乏安全更新。建议迁移至开源持续维护的 Clash Verge Rev（Mihomo 内核）或 V2RayN。',
+      },
+      {
+        question: 'iOS 设备如何获取 Shadowrocket（小火箭）、Quantumult X 或 Stash？',
+        answer:
+          '三款应用均上架于非中国大陆区 App Store，需使用对应地区 Apple ID 登录后购买下载。切勿安装来历不明的第三方企业签安装包，以免引发账号与流量安全风险。',
+      },
+    ],
+  },
+];
+
+const flatFaqs = faqGroups.flatMap((g) => g.items);
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '常见问题 FAQ', url: '/faq/' },
+  ]),
+  buildFAQSchema(flatFaqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title="机场常见问题 FAQ（选型、核验原则与订阅排障）｜机场数据"
+  description="集中解答关于 2026–2027 机场推荐排序原则、月付/年付/不限时套餐选择、待核验字段说明及五端客户端订阅排障的高频问题。"
+  canonicalPath="/faq/"
+  schemas={schemas}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <span>常见问题 FAQ</span>
+      </nav>
+      <span class="mono-code">FREQUENTLY ASKED QUESTIONS / {flatFaqs.length} ENTRIES</span>
+      <h1>常见问题与核验答疑</h1>
+      <p>
+        所有问答与结构化数据完全一致。如遇订阅失效或连接异常，可同步查阅《<a href="/guides/airport-connection-failure-troubleshooting/" style="color:#fff;text-decoration:underline;">机场连接失败排查</a>》与《<a href="/guides/airport-subscription-failure-troubleshooting/" style="color:#fff;text-decoration:underline;">机场订阅失效排查</a>》。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band">
+    <div class="container">
+      {faqGroups.map((grp) => (
+        <div class="faq-group">
+          <h2 class="faq-group__title">{grp.group}</h2>
+          <div class="faq-group__list">
+            {grp.items.map((item, idx) => (
+              <details class="faq-acc" open={idx === 0}>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header-band {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-block: clamp(32px, 5vw, 56px);
+    border-bottom: 4px solid var(--muzi);
+  }
+  .page-header-band .breadcrumbs,
+  .page-header-band .breadcrumbs a,
+  .page-header-band .mono-code {
+    color: var(--muzi-light);
+  }
+  .page-header-band h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  .page-header-band p {
+    margin: 0;
+    color: var(--sand);
+    max-width: 72ch;
+  }
+  .faq-group {
+    margin-bottom: 36px;
+  }
+  .faq-group__title {
+    margin: 0 0 14px;
+    font-size: 1.32rem;
+    color: var(--muzi-deep);
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--muzi);
+  }
+  .faq-group__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .faq-acc {
+    background: var(--cream-bright);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--muzi);
+    padding: 16px 20px;
+  }
+  .faq-acc summary {
+    font-weight: 700;
+    color: var(--muzi-deep);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .faq-acc p {
+    margin: 10px 0 0;
+    font-size: 0.94rem;
+  }
+</style>

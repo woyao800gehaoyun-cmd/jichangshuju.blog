@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 页面未找到｜机场数据 jichangshuju.blog"
+  description="您访问的档案路径不存在或已迁移，请返回机场数据首页或使用全站搜索查找对应品牌、套餐或客户端教程。"
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="section-band">
+    <div class="container not-found-box">
+      <span class="mono-code" style="color:var(--muzi);">ARCHIVE ERROR / HTTP 404</span>
+      <h1 class="num-serif not-found-code">404</h1>
+      <p class="not-found-msg">当前档案路径不存在，或该条目尚未归档。</p>
+      <div class="not-found-actions">
+        <a href="/" class="btn btn--primary">返回机场数据首页</a>
+        <a href="/brands/" class="btn">浏览品牌数据库</a>
+        <a href="/guides/" class="btn">进入研究文库</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-box {
+    text-align: center;
+    padding-block: 48px;
+    max-width: 640px;
+  }
+  .not-found-code {
+    margin: 8px 0;
+    font-size: clamp(4rem, 12vw, 7rem);
+    line-height: 1;
+    color: var(--muzi-deep);
+  }
+  .not-found-msg {
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin: 0 0 28px;
+  }
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+</style>

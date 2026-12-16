@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AirportDatabase from '@components/AirportDatabase/AirportDatabase.astro';
+import BrandComparison from '@components/Comparison/BrandComparison.astro';
+import { getAllAirports } from '@utils/airports';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@utils/seo';
+
+const brands = getAllAirports();
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '机场品牌数据库', url: '/brands/' },
+  ]),
+  buildItemListSchema(
+    '机场品牌数据库目录',
+    brands.map((b) => ({ name: b.name, url: `/airports/${b.slug}/`, description: b.tagline }))
+  ),
+];
+---
+
+<BaseLayout
+  title="机场品牌数据库（2026–2027）｜机场数据 jichangshuju.blog"
+  description="动态可扩展的机场品牌核验数据库，收录全部已建档机场品牌的公开套餐、优惠码、计费形态与核验状态，支持实时筛选与双品牌横向对比。"
+  canonicalPath="/brands/"
+  schemas={schemas}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <span>品牌数据库</span>
+      </nav>
+      <span class="mono-code">DYNAMIC ARCHIVE / {brands.length} VERIFIED BRANDS</span>
+      <h1>机场品牌核验数据库</h1>
+      <p>
+        本数据库直接由 <code>src/data/airports/</code> 独立数据文件动态生成，后续新增机场品牌档案将自动同步至本目录、套餐矩阵与站点地图。
+      </p>
+    </div>
+  </section>
+
+  <AirportDatabase showHeading={false} />
+
+  <section class="section-band section-band--sand">
+    <div class="container">
+      <BrandComparison />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header-band {
+    background: var(--muzi-deep);
+    color: var(--cream);
+    padding-block: clamp(32px, 5vw, 56px);
+    border-bottom: 4px solid var(--muzi);
+  }
+  .page-header-band .breadcrumbs,
+  .page-header-band .breadcrumbs a {
+    color: var(--muzi-light);
+  }
+  .page-header-band .mono-code {
+    color: var(--muzi-light);
+  }
+  .page-header-band h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  .page-header-band p {
+    margin: 0;
+    color: var(--sand);
+    max-width: 72ch;
+  }
+</style>
