@@ -1,0 +1,37 @@
+name: Submit URLs to IndexNow (Bing / Yandex)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '仅演练校验，不发送真实请求'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site to generate sitemap.xml
+        run: npm run build:astro
+
+      - name: Submit all sitemap URLs to IndexNow
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/indexing/indexnow-submit.mjs --all-sitemap --dry-run
+          else
+            node scripts/indexing/indexnow-submit.mjs --all-sitemap
+          fi

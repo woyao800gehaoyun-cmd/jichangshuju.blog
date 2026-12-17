@@ -13,7 +13,9 @@
     "preview": "astro preview",
     "audit:seo": "node scripts/audit/seo-audit.mjs",
     "audit:content": "node scripts/audit/content-audit.mjs",
-    "indexnow:submit": "node scripts/indexing/indexnow-submit.mjs"
+    "audit:links": "node scripts/audit/links-audit.mjs",
+    "indexnow:submit": "node scripts/indexing/indexnow-submit.mjs",
+    "indexnow:submit:all": "node scripts/indexing/indexnow-submit.mjs --all-sitemap"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.11",
